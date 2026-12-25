@@ -1,0 +1,24 @@
+from django.shortcuts import get_object_or_404, render
+from .models import Order, RefundRequest
+from django.contrib.auth.decorators import login_required
+
+# Create your views here.
+@login_required
+def orders(request):
+    orders = Order.objects.filter(user=request.user)
+    context = {
+        'orders': orders,
+    }
+    return render(request, 'order/orders.html', context)
+
+
+def orderdetails(request, order_id):
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+
+    # get refund history
+    refunds = RefundRequest.objects.filter(order=order)
+    context = {
+        'order': order,
+        'refunds': refunds,
+    }
+    return render(request, 'order/orderdetails.html', context)
